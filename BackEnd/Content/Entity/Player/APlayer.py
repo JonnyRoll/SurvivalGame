@@ -7,8 +7,8 @@ from BackEnd.Weapon.AWeapon import AWeapon
 class APlayer(AEntity):
     """This is the class that all enemies are"""
 
-    def __init__(self, health : float, hitbox : FRect, speed : float, weapon : AWeapon ,  isInvincible : bool):
-        super().__init__(health, hitbox, speed, isInvincible)
+    def __init__(self, health : float, rect : FRect, speed : float, weapon : AWeapon ,  isInvincible : bool):
+        super().__init__(health, rect, speed, isInvincible)
         self.weapon = weapon
 
     @abstractmethod

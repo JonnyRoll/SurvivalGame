@@ -1,13 +1,16 @@
 from abc import ABC, abstractmethod
 import pygame as py
 
-class AContent(ABC):
+class AContent(py.sprite.Sprite, ABC):
     """Is what every content on the board is"""
 
-    def __init__(self, hitbox : py.FRect, speed : float):
+    def __init__(self, rect : py.FRect, speed : float):
         """The contractor which will define what variables this call has"""
-        self.hitbox = hitbox
+        super().__init__()
+        self.rect = rect
         self.speed = speed
+        self.image = py.Surface((40, 40))
+
 
     @abstractmethod
     def Move(self, direction : py.Vector2, dt : float):
@@ -16,16 +19,9 @@ class AContent(ABC):
         The content will move a distance bes on the given dt, time passed since last call, and it's speed
         """
 
-
     @abstractmethod
     def Collides(self, allOtherContent : list[AContent]):
         """Checks if this content collides with any of the other contents from the given list of contents"""
-
-
-    @abstractmethod
-    def Draw(self):
-        """Draws the image associated with this content"""
-
 
     @abstractmethod
     def isAlive(self):
