@@ -11,13 +11,16 @@ class AContent(py.sprite.Sprite, ABC):
         self.speed = speed
         self.image = py.Surface((40, 40))
 
+    def Center(self):
+        """Gives the center of this content, in other words it's position"""
+        return  self.rect.center
 
-    @abstractmethod
-    def Move(self, direction : py.Vector2, dt : float):
+    def Move(self, direction: py.Vector2, dt: float):
         """
         Moves this content in the given direction.
         The content will move a distance bes on the given dt, time passed since last call, and it's speed
         """
+        self.rect.move_ip(direction.x * self.speed * dt, direction.y * self.speed * dt)
 
     @abstractmethod
     def Collides(self, allOtherContent : list[AContent]):

@@ -71,9 +71,12 @@ class Game():
         for event in py.event.get():
             if event.type == py.QUIT:
                 self.running = False
+        self.PlayerMovement(dt)
 
+    def PlayerMovement(self, dt : float):
+        """Moves the player based on which key is pressed"""
         key = py.key.get_pressed()
-        playerVelocity : py.Vector2 = py.Vector2(0,0)
+        playerVelocity: py.Vector2 = py.Vector2(0, 0)
         if key[py.K_w]:
             playerVelocity.y -= 1
         if key[py.K_s]:
@@ -92,6 +95,11 @@ class Game():
 
     def RemoveDeadEntity(self):
         """Removes all the dead entity's from the spacial grid"""
+
+    def SpawnEnemy(self):
+        """Spawns an enemy on the board and places him in the correct grid in the spacial grid"""
+
+
 
 # This will run the game!
 if __name__ == "__main__":
