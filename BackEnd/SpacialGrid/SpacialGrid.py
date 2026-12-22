@@ -1,7 +1,7 @@
 import math
 import numpy as np
 from .SpacialGridCell import SpacialGridCell
-from pygame import FRect
+from pygame import FRect, Surface, SRCALPHA
 from ..Content.AContent import AContent
 
 
@@ -9,7 +9,7 @@ class SpacialGrid():
 
     def __init__(self, width : int, height : int):
         self.cellSize = 64
-        self.spacialGrid = np.empty((math.ceil(height/ self.cellSize), math.ceil(width/ self.cellSize)), dtype=SpacialGridCell)
+        self.spacialGrid= np.empty((math.ceil(height/ self.cellSize), math.ceil(width/ self.cellSize)), dtype=SpacialGridCell)
         # filling the spacial grid with individual instance of spacial grid cells
         for row in range(self.spacialGrid.shape[0]):
             for col in range(self.spacialGrid.shape[1]):
@@ -48,6 +48,15 @@ class SpacialGrid():
         contentAccumulator = set()
         for cell in cells:
             contentAccumulator.update(cell.contentInCell)
-        
+
         return contentAccumulator
+
+    def AllContent(self):
+        """returns a set of all the content in this special grid"""
+        contentAccumulator = set()
+        for cell in self.spacialGrid.flat:
+            contentAccumulator.update(cell.contentInCell)
+
+        return contentAccumulator
+
 
