@@ -1,5 +1,7 @@
 import pygame as py
 from pygame import FRect
+
+from BackEnd.Camera import Camera
 from BackEnd.Content.Entity.Player.BasicPlayer import BasicPlayer
 from BackEnd.SpacialGrid.SpacialGrid import SpacialGrid
 from BackEnd.Weapon.Gun import Gun
@@ -18,15 +20,26 @@ class Game():
     """This is the game class, and instance of this will make the game run"""
 
     def __init__(self):
-        self.SCREENHEIGHT = 1920
-        self.SCREENWIDTH = 1080
-        self.player = BasicPlayer(FRect(960, 540, 10, 10), Gun())
-        self.spacialGrid = SpacialGrid(self.SCREENWIDTH, self.SCREENHEIGHT)
+        self.SCREENWIDTH = 1920
+        self.SCREENHEIGHT = 1080
+
+        self.WORLDWIDTH = 3000
+        self.WORLDHEIGHT = 3000
+
+        self.player = BasicPlayer(FRect(1500, 1500, 10, 10), Gun())
+
+        self.spacialGrid = SpacialGrid(self.WORLDWIDTH, self.WORLDHEIGHT)
+
         self.clock = py.time.Clock()
         self.running = True
-        self.screen = create_window(1920, 1080)
+
+        self.screen = create_window(self.SCREENWIDTH, self.SCREENHEIGHT)
+        self.renderSurface = py.Surface((self.SCREENWIDTH, self.SCREENHEIGHT))
+
         self.allEntities = py.sprite.Group()
         self.allEntities.add(self.player)
+
+        self.camera = Camera(self.SCREENWIDTH, self.SCREENHEIGHT)
 
 
     def scale_image(self, image):
@@ -47,10 +60,12 @@ class Game():
         this method will be called at every fram after making sure we didn't close the game!
         each operation will be doe per fram and movement will happen based on time passed since last call
         """
+        position = self.camera.WorldToScreen((1650, 1500))
+        py.draw.circle(self.renderSurface, "blue", position, 15)
+        position = self.camera.WorldToScreen((500, 560))
+        py.draw.circle(self.renderSurface, "red", position, 15)
 
-        # display all entity in the group
-        for entity in self.allEntities:
-            self.screen.blit(entity.image, entity.rect.topleft)
+
 
 
     def Run(self):
@@ -58,13 +73,25 @@ class Game():
 
         # the main loop (this runs every fram)
         while self.running:
-            dt = self.clock.tick(60) / 1000.0  # see how many seconds elapsed ( has to called inside the loop)
-            self.screen.fill("black")
-            self.HandleInput(dt)
+            dt = self.clock.tick(60) / 1000.0
 
+            self.renderSurface.fill("black")
+
+            self.HandleInput(dt)
+            self.camera.Update(self.player.rect.center)
             self.GameLoop(dt)
-            py.display.flip() # displays the information
-            self.clock.tick(60)
+            self.Draw()
+
+            self.screen.blit(self.scale_image(self.renderSurface), (0, 0))
+
+            py.display.flip()
+
+    def Draw(self):
+        """Draws all the entries that are currently in the game"""
+        # display all entity in the group
+        for entity in self.allEntities:
+            position = self.camera.WorldToScreen(entity.rect.topleft)
+            self.renderSurface.blit(entity.image, position)
 
     def HandleInput(self, dt : float):
         """Handles all the events that happened in the current fram"""
