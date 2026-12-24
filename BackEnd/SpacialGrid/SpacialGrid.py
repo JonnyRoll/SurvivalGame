@@ -36,16 +36,26 @@ class SpacialGrid():
                 cellAccumulator.append(self.spacialGrid[row,col])
         return cellAccumulator
 
-    def Insert(self, newContent : AContent):
+    def InsertEnemy(self, newContent : AContent):
         """Insert the given content to the correct cell in the spacial grid"""
         contentCell = self.FindCell(newContent.rect)
         contentCell.InsertEnemy(newContent)
 
 
-    def Remove(self, oldContent : AContent):
+    def RemoveEnemy(self, oldContent : AContent):
         """Removes the given content from the cell it is in"""
         contentCell = self.FindCell(oldContent.rect)
         contentCell.RemoveEnemy(oldContent)
+
+    def InsertBullet(self, newContent : AContent):
+        """Insert the given content to the correct cell in the spacial grid"""
+        contentCell = self.FindCell(newContent.rect)
+        contentCell.InsertBullet(newContent)
+
+    def RemoveBullet(self, oldContent : AContent):
+        """Removes the given content from the cell it is in"""
+        contentCell = self.FindCell(oldContent.rect)
+        contentCell.RemoveBullet(oldContent)
 
     def FindCell(self, hitbox : FRect) -> SpacialGridCell:
         """Determines which cell the given content should be in"""

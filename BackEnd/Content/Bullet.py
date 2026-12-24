@@ -10,4 +10,15 @@ class Bullet(AContent):
         self.direction = direction
         self.rangeRemaining = rangeRemaining
         self.damage = float
+        self.image = py.Surface((15,15))
+        self.image.fill("yellow")
+
+    def MovementVector(self, destination: py.Vector2) -> py.Vector2:
+        """Find the direction vector for the content to move towards the destination"""
+
+    def Collides(self, allOtherContent: list[AContent]):
+        """Checks if this content collides with any of the other contents from the given list of contents"""
+
+    def isAlive(self):
+        """Checks if this content should still be contained in the game"""
 

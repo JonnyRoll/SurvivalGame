@@ -28,7 +28,7 @@ class Game:
         self.WORLDWIDTH = 5000
         self.WORLDHEIGHT = 5000
 
-        self.player = BasicPlayer(py.FRect(1500, 1500, 10, 10), Gun())
+        self.player = BasicPlayer(py.FRect(1500, 1500, 32, 32), Gun())
         self.playerBounds = py.FRect(0, 0, 4000, 4000)
 
         self.spacialGrid = SpacialGrid(self.WORLDWIDTH, self.WORLDHEIGHT)
@@ -47,7 +47,7 @@ class Game:
 
         self.camera = Camera(self.SCREENWIDTH, self.SCREENHEIGHT)
 
-        self.SPAWN_INTERVAL = 0.1
+        self.SPAWN_INTERVAL = 0.25
         self.spawnTimer = 0.0
 
     def scale_image(self, image):
@@ -133,12 +133,12 @@ class Game:
         changedCell = old is not new
 
         if changedCell:
-            self.spacialGrid.Remove(content)
+            self.spacialGrid.RemoveEnemy(content) if isinstance(content, AEnemy) else self.spacialGrid.RemoveBullet(content)
 
         content.Move(newHitbox)
 
         if changedCell:
-            self.spacialGrid.Insert(content)
+            self.spacialGrid.InsertEnemy(content) if isinstance(content, AEnemy) else self.spacialGrid.InsertBullet(content)
 
     def Draw(self):
         """Draws all the entries that are currently in the game"""
@@ -153,6 +153,20 @@ class Game:
     def HandleUserInput(self, dt : float):
         """Handles all the events that happened in the current fram"""
         self.PlayerMovement(dt)
+
+        # only true when mouse just got pressed
+        if py.mouse.get_just_pressed()[0]:
+            bullet = self.player.Attack(py.mouse.get_pos())
+            self.spacialGrid.InsertBullet(bullet)
+            self.allEntities.add(bullet)
+            self.bulletGroup.add(bullet)
+
+    def PlayerAttack(self):
+        """Shoots a bullet from the player when a mouse is clicked"""
+        bullet = self.player.Attack(py.mouse.get_pos())
+        self.spacialGrid.InsertBullet(bullet)
+        self.allEntities.add(bullet)
+        self.bulletGroup.add(bullet)
 
     def PlayerMovement(self, dt : float):
         """Moves the player based on which key is pressed"""
@@ -186,7 +200,7 @@ class Game:
             enemy = BasicEnemy(enemyRect)
             self.allEntities.add(enemy)
             self.enemyGroup.add(enemy)
-            self.spacialGrid.Insert(enemy)
+            self.spacialGrid.InsertEnemy(enemy)
 
     def FindSpawnCoordinates(self, width : int , height : int) -> py.FRect | None:
         """Finds the spawn coordinates for a new enemy"""

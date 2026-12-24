@@ -13,7 +13,7 @@ class AWeapon(ABC):
         self.isReloading = isReloading
 
     @abstractmethod
-    def Attack(self, direction : Vector2):
+    def Attack(self, direction : Vector2, staringPoint : tuple[float, float]):
         """Use the weapon and attacks towards the given direction"""
 
     @abstractmethod

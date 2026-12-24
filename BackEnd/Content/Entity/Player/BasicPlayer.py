@@ -14,7 +14,7 @@ class BasicPlayer(APlayer):
 
     def Attack(self, position : tuple[int, int]):
         """Tells this player's weapon to attack in the direction of the given position"""
-        return
+        return self.weapon.Attack(py.Vector2(position), self.rect.center)
 
     def Collides(self, allOtherContent: list[AContent]):
         """Checks if this content collides with any of the other contents from the given list of contents"""

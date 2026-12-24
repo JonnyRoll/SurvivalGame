@@ -9,7 +9,7 @@ class AContent(py.sprite.Sprite, ABC):
         super().__init__()
         self.rect = rect
         self.speed = speed
-        self.image = py.Surface((32, 32)) # the size of the content
+        self.image = py.Surface((32, 32)) # the size of the content this should change for bullets
 
     def Center(self):
         """Gives the center of this content, in other words it's position"""
