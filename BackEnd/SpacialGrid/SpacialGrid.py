@@ -17,12 +17,22 @@ class SpacialGrid():
             for col in range(self.spacialGrid.shape[1]):
                 self.spacialGrid[row, col] = SpacialGridCell()
 
+        self.rows = self.spacialGrid.shape[0]
+        self.cols = self.spacialGrid.shape[1]
+
     def GetCells(self, rect : FRect) -> list[SpacialGridCell]:
         """Returns a list of all the cells the given rect touches"""
         # stores all the cells the given rect is touching
         cellAccumulator = []
-        for row in range(math.floor(rect.top / self.cellSize), math.ceil(rect.bottom / self.cellSize)):
-            for col in range(math.floor(rect.left / self.cellSize), math.ceil(rect.right / self.cellSize)):
+
+        startRow = max(0, math.floor(rect.top / self.cellSize))
+        endRow = min(self.rows, math.ceil(rect.bottom / self.cellSize))
+
+        startCol = max(0, math.floor(rect.left / self.cellSize))
+        endCol = min(self.cols, math.ceil(rect.right / self.cellSize))
+
+        for row in range(startRow, endRow):
+            for col in range(startCol, endCol):
                 cellAccumulator.append(self.spacialGrid[row,col])
         return cellAccumulator
 
