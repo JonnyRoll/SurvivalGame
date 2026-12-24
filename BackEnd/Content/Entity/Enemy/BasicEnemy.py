@@ -7,7 +7,7 @@ from BackEnd.Content.Entity.Enemy.AEnemy import AEnemy
 class BasicEnemy(AEnemy):
 
     def __init__(self, rect : FRect):
-        super().__init__(25, rect, 400, 10, False)
+        super().__init__(25, rect, 100, 10, False)
         self.image.fill("Green")
 
     def Attack(self, position : tuple[int, int]):

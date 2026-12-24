@@ -27,7 +27,6 @@ class AContent(py.sprite.Sprite, ABC):
 
     def NextPosition(self, direction: py.Vector2, dt: float) -> py.FRect:
         """Finds the new hitbox for this content"""
-        direction = self.MovementVector(direction)
         movement = direction * self.speed * dt
 
         return self.rect.move(movement.x, movement.y)
@@ -39,6 +38,10 @@ class AContent(py.sprite.Sprite, ABC):
     @abstractmethod
     def isAlive(self):
         """Checks if this content should still be contained in the game"""
+
+    def GetPosition(self):
+        """returns the center vector associated with the player position"""
+        return self.rect.center
 
 
 

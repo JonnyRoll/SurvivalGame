@@ -1,5 +1,4 @@
 import pygame as py
-from pygame import FRect
 import random
 from BackEnd.Camera import Camera
 from BackEnd.Content.AContent import AContent
@@ -19,17 +18,18 @@ def create_window(width, height):
         (int(width * scale), int(height * scale))
     )
 
-class Game():
+class Game:
     """This is the game class, and instance of this will make the game run"""
 
     def __init__(self):
         self.SCREENWIDTH = 1920
         self.SCREENHEIGHT = 1080
 
-        self.WORLDWIDTH = 3000
-        self.WORLDHEIGHT = 3000
+        self.WORLDWIDTH = 5000
+        self.WORLDHEIGHT = 5000
 
-        self.player = BasicPlayer(FRect(1500, 1500, 10, 10), Gun())
+        self.player = BasicPlayer(py.FRect(1500, 1500, 10, 10), Gun())
+        self.playerBounds = py.FRect(0, 0, 4000, 4000)
 
         self.spacialGrid = SpacialGrid(self.WORLDWIDTH, self.WORLDHEIGHT)
 
@@ -47,9 +47,8 @@ class Game():
 
         self.camera = Camera(self.SCREENWIDTH, self.SCREENHEIGHT)
 
-        self.SPAWN_INTERVAL = 1.0
+        self.SPAWN_INTERVAL = 0.1
         self.spawnTimer = 0.0
-
 
     def scale_image(self, image):
         """
@@ -64,7 +63,6 @@ class Game():
             image, (int(w * scale), int(h * scale))
         )
 
-
     def Run(self):
         """Control the game loop, will be called in every fram"""
 
@@ -73,7 +71,7 @@ class Game():
             dt = self.clock.tick(60) / 1000.0
 
             for event in py.event.get():
-                if event.type == py.QUIT:
+                if event.type == py.QUIT or (event.type == py.KEYDOWN and event.key == py.K_ESCAPE):
                     self.running = False
 
             self.renderSurface.fill("black")
@@ -107,14 +105,27 @@ class Game():
         """Moves all the enemies"""
         for enemy in self.enemyGroup:
             enemy : AEnemy
-            newHitbox = enemy.NextPosition(self.player.GetPosition(), dt)
+            playerPos = py.Vector2(self.player.GetPosition())
+            enemyPos = py.Vector2(enemy.GetPosition())
+            MovementVector = enemy.MovementVector(playerPos)
 
-            if self.spacialGrid.EnemyCollision(newHitbox, enemy):
-                continue
-            else:
-                self.MoveContent(enemy, newHitbox)
+            # all possible direction the enemy can move towards
+            possibleHitbox = [enemy.NextPosition(MovementVector, dt),
+                              enemy.NextPosition(enemy.MovementVector(py.Vector2(enemyPos.x, playerPos.y)), dt),
+                              enemy.NextPosition(enemy.MovementVector(py.Vector2(playerPos.x, enemyPos.y)), dt),
+                              enemy.NextPosition(MovementVector.rotate(90), dt), # allows enemy to move around the obstacle
+                              enemy.NextPosition(MovementVector.rotate(-90), dt) # allows enemy to move around the obstacle
+                              ]
 
-    def MoveContent(self, content : AContent, newHitbox : FRect):
+            # moves said enemy in the first direction that is available, if non-available enemy will not move
+            for possiblePos in possibleHitbox:
+                if not self.spacialGrid.EnemyCollision(possiblePos, enemy):
+                    self.MoveContent(enemy, possiblePos)
+                    break
+
+
+
+    def MoveContent(self, content : AContent, newHitbox : py.FRect):
         """updates the given contents position to the given hitbox, moving the player and updating its position on the spacial grid"""
         old = self.spacialGrid.FindCell(content.rect)
         new = self.spacialGrid.FindCell(newHitbox)
@@ -128,7 +139,6 @@ class Game():
 
         if changedCell:
             self.spacialGrid.Insert(content)
-
 
     def Draw(self):
         """Draws all the entries that are currently in the game"""
@@ -159,8 +169,8 @@ class Game():
 
         if playerVelocity.length_squared() > 0:
             newHitBox = self.player.NextPosition(playerVelocity.normalize(), dt)
+            newHitBox.clamp_ip(self.playerBounds)
             self.player.Move(newHitBox)
-
 
     def CollisionHandling(self):
         """Handles the collision between all content in the game"""
@@ -178,8 +188,7 @@ class Game():
             self.enemyGroup.add(enemy)
             self.spacialGrid.Insert(enemy)
 
-
-    def FindSpawnCoordinates(self, width : int , height : int) -> FRect | None:
+    def FindSpawnCoordinates(self, width : int , height : int) -> py.FRect | None:
         """Finds the spawn coordinates for a new enemy"""
         visibleArea = self.camera.GetVisibleArea()
 
