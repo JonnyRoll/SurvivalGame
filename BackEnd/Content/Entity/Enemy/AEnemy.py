@@ -10,6 +10,11 @@ class AEnemy(AEntity):
         super().__init__(health, rect, speed, isInvincible)
         self.attackPower = attackPower
 
-    @abstractmethod
-    def MovementVector(self, playerPosition : Vector2):
+    def MovementVector(self, playerPosition : tuple) -> Vector2 :
         """Determines the enemy's movement direction vector"""
+        direction = Vector2(playerPosition) - self.rect.center
+
+        if direction.length_squared() > 0:
+            return direction.normalize()
+        return  Vector2(0,0)
+

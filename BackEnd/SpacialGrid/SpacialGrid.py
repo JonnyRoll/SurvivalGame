@@ -3,6 +3,8 @@ import numpy as np
 from .SpacialGridCell import SpacialGridCell
 from pygame import FRect, Surface, SRCALPHA
 from ..Content.AContent import AContent
+from ..Content.Entity.Enemy.AEnemy import AEnemy
+from ..Content.Entity.Enemy.BasicEnemy import BasicEnemy
 
 
 class SpacialGrid():
@@ -15,7 +17,7 @@ class SpacialGrid():
             for col in range(self.spacialGrid.shape[1]):
                 self.spacialGrid[row, col] = SpacialGridCell()
 
-    def GetCells(self, rect : FRect):
+    def GetCells(self, rect : FRect) -> list[SpacialGridCell]:
         """Returns a list of all the cells the given rect touches"""
         # stores all the cells the given rect is touching
         cellAccumulator = []
@@ -26,37 +28,44 @@ class SpacialGrid():
 
     def Insert(self, newContent : AContent):
         """Insert the given content to the correct cell in the spacial grid"""
-        contentCell = self.FindCell(newContent)
-        contentCell.Insert(newContent)
+        contentCell = self.FindCell(newContent.rect)
+        contentCell.InsertEnemy(newContent)
 
 
     def Remove(self, oldContent : AContent):
         """Removes the given content from the cell it is in"""
-        contentCell = self.FindCell(oldContent)
-        contentCell.Remove(oldContent)
+        contentCell = self.FindCell(oldContent.rect)
+        contentCell.RemoveEnemy(oldContent)
 
-    def FindCell(self, content : AContent):
+    def FindCell(self, hitbox : FRect) -> SpacialGridCell:
         """Determines which cell the given content should be in"""
-        cellCoordinates = content.rect.center
-        row = int(cellCoordinates[0] // self.cellSize)
-        col = int(cellCoordinates[1] // self.cellSize)
+        x, y = hitbox.center # center coordinates of the given hitbox
+        row = int(y // self.cellSize)
+        col = int(x // self.cellSize)
         return self.spacialGrid[row, col]
 
-    def AllContent(self, cells : list[SpacialGridCell]):
-        """returns a list of all content within the list of spacial grid cells"""
+    def AllEnemies(self, cells : list[SpacialGridCell]):
+        """returns a set of all enemies within the list of spacial grid cells"""
         #all the content currently stored in the list of cells
         contentAccumulator = set()
         for cell in cells:
-            contentAccumulator.update(cell.contentInCell)
+            contentAccumulator.update(cell.enemies)
 
         return contentAccumulator
 
-    def AllContent(self):
-        """returns a set of all the content in this special grid"""
-        contentAccumulator = set()
-        for cell in self.spacialGrid.flat:
-            contentAccumulator.update(cell.contentInCell)
+    def EnemyCollision(self, newHitbox : FRect, exclusion : AEnemy | None = None) -> bool:
+        """Checks if the given hit box collides with any enemy in this spacial grid"""
+        searchArea = newHitbox.inflate(40, 40) # temporarily create a larger rectangle to find nearby enemies
+        nearByEnemies = self.AllEnemies(self.GetCells(searchArea))
+        for enemy in nearByEnemies:
+            if enemy is exclusion:
+                continue
+            if enemy.rect.colliderect(newHitbox):
+                return True
 
-        return contentAccumulator
+        return False
+
+
+
 
 

@@ -15,6 +15,13 @@ class APlayer(AEntity):
     def Attack(self, position : tuple[int, int]):
         """Tells this player's weapon to attack in the direction of the given position"""
 
+    def GetPosition(self):
+        """returns the center vector associated with the player position"""
+        return self.rect.center
+
     def Reload(self):
         """Tells this player to reload their weapon"""
         self.weapon.Reload()
+
+    def MovementVector(self, destination: py.Vector2) -> py.Vector2:
+        return destination

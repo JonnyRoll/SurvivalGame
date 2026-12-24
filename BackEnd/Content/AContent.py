@@ -9,18 +9,28 @@ class AContent(py.sprite.Sprite, ABC):
         super().__init__()
         self.rect = rect
         self.speed = speed
-        self.image = py.Surface((40, 40))
+        self.image = py.Surface((32, 32)) # the size of the content
 
     def Center(self):
         """Gives the center of this content, in other words it's position"""
         return  self.rect.center
 
-    def Move(self, direction: py.Vector2, dt: float):
+    def Move(self, newRect: py.FRect):
         """
-        Moves this content in the given direction.
-        The content will move a distance bes on the given dt, time passed since last call, and it's speed
+        Moves this content to the given rect position.
         """
-        self.rect.move_ip(direction.x * self.speed * dt, direction.y * self.speed * dt)
+        self.rect = newRect
+
+    @abstractmethod
+    def MovementVector(self, destination: py.Vector2) -> py.Vector2:
+        """Find the direction vector for the content to move towards the destination"""
+
+    def NextPosition(self, direction: py.Vector2, dt: float) -> py.FRect:
+        """Finds the new hitbox for this content"""
+        direction = self.MovementVector(direction)
+        movement = direction * self.speed * dt
+
+        return self.rect.move(movement.x, movement.y)
 
     @abstractmethod
     def Collides(self, allOtherContent : list[AContent]):

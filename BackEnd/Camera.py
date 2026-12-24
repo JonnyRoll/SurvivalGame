@@ -8,6 +8,8 @@ class Camera:
             screenHeight / 2
         )
         self.offset = py.Vector2(0, 0)
+        self.screenWidth = screenWidth
+        self.screenHeight = screenHeight
 
     def Update(self, playerPosition):
         """Centers the camera on the player."""
@@ -20,3 +22,12 @@ class Camera:
     def ScreenToWorld(self, position) -> py.Vector2:
         """Converts screen coordinates to world coordinates.USE FOR MOUSE CLICK"""
         return py.Vector2(position) + self.offset
+
+    def GetVisibleArea(self) -> py.FRect:
+        """Returns the visible are, the window coordinates, as a rect"""
+        return py.FRect(
+            self.offset.x,
+            self.offset.y,
+            self.screenWidth,
+            self.screenHeight
+        )

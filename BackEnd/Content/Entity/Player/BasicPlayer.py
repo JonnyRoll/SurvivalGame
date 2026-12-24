@@ -9,7 +9,7 @@ import pygame as py
 class BasicPlayer(APlayer):
 
     def __init__(self, rect : FRect, weapon : AWeapon):
-        super().__init__(100, rect, 100, weapon, False)
+        super().__init__(100, rect, 500, weapon, False)
         self.image.fill("white")
 
     def Attack(self, position : tuple[int, int]):
@@ -22,3 +22,4 @@ class BasicPlayer(APlayer):
 
     def isAlive(self):
         pass
+
