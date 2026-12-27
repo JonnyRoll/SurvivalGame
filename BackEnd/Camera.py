@@ -19,7 +19,7 @@ class Camera:
         """Determines where an object in your world should be drawn on your rendering surface."""
         return py.Vector2(position) - self.offset
 
-    def ScreenToWorld(self, position) -> py.Vector2:
+    def ScreenToWorld(self, position : tuple[int,int]) -> py.Vector2:
         """Converts screen coordinates to world coordinates.USE FOR MOUSE CLICK"""
         return py.Vector2(position) + self.offset
 

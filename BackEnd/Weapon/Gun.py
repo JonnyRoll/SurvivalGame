@@ -9,8 +9,7 @@ class Gun(AWeapon):
 
 
     def Attack(self, direction: py.Vector2, staringPoint : tuple[float, float]):
-        """Use the weapon and attacks towards the given direction"""
-        return Bullet(py.FRect(staringPoint, (5,5)), 100, direction, self.attackRange, self.damage)
+        return Bullet(py.FRect(staringPoint, (15,15)), 850, direction, self.attackRange, self.damage)
 
 
     def Reload(self):

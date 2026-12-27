@@ -22,3 +22,7 @@ class Bullet(AContent):
     def isAlive(self):
         """Checks if this content should still be contained in the game"""
 
+    def NextMove(self, dt : float):
+        """Computes the next move of the bullet"""
+        return super().NextPosition(self.direction, dt)
+

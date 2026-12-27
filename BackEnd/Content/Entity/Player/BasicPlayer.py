@@ -12,9 +12,11 @@ class BasicPlayer(APlayer):
         super().__init__(100, rect, 500, weapon, False)
         self.image.fill("white")
 
-    def Attack(self, position : tuple[int, int]):
-        """Tells this player's weapon to attack in the direction of the given position"""
-        return self.weapon.Attack(py.Vector2(position), self.rect.center)
+    def Attack(self, destination : py.Vector2):
+        """Tells this player's weapon to attack in the direction of the given destination, the weapon will shoot based on the destination vector given to it"""
+        # find the direction vector of the bullet
+        directionVector = (destination - py.Vector2(self.rect.center)).normalize()
+        return self.weapon.Attack(directionVector, self.rect.center)
 
     def Collides(self, allOtherContent: list[AContent]):
         """Checks if this content collides with any of the other contents from the given list of contents"""

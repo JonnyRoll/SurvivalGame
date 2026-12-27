@@ -14,7 +14,7 @@ class AWeapon(ABC):
 
     @abstractmethod
     def Attack(self, direction : Vector2, staringPoint : tuple[float, float]):
-        """Use the weapon and attacks towards the given direction"""
+        """Use the weapon and attacks towards the given direction starting from the given starting point"""
 
     @abstractmethod
     def Reload(self):

@@ -2,6 +2,7 @@ import pygame as py
 import random
 from BackEnd.Camera import Camera
 from BackEnd.Content.AContent import AContent
+from BackEnd.Content.Bullet import Bullet
 from BackEnd.Content.Entity.Enemy.AEnemy import AEnemy
 from BackEnd.Content.Entity.Enemy.BasicEnemy import BasicEnemy
 from BackEnd.Content.Entity.Player.BasicPlayer import BasicPlayer
@@ -63,6 +64,14 @@ class Game:
             image, (int(w * scale), int(h * scale))
         )
 
+    def scale_position(self, position):
+        """Rescales coordinates to fit the actual window displayed on the screen"""
+        x, y = position # the position passed (for the full 1920 x 1080)
+        return (
+            x * self.SCREENWIDTH / self.screen.get_width(), # 1920 / the actual screen width
+            y * self.SCREENHEIGHT / self.screen.get_height() # 1080 / the actual screen height
+        )
+
     def Run(self):
         """Control the game loop, will be called in every fram"""
 
@@ -100,6 +109,13 @@ class Game:
     def MoveAllEntities(self, dt : float):
         """Moves all the entities"""
         self.MoveEnemies(dt)
+        self.MoveBullets(dt)
+
+    def MoveBullets(self, dt : float):
+        """Moves all the bullets currently in the bullet group"""
+        for bullet in self.bulletGroup:
+            bullet : Bullet
+            self.MoveContent(bullet, bullet.NextMove(dt))
 
     def MoveEnemies(self, dt : float):
         """Moves all the enemies"""
@@ -146,9 +162,6 @@ class Game:
         for entity in self.allEntities:
             position = self.camera.WorldToScreen(entity.rect.topleft)
             self.renderSurface.blit(entity.image, position)
-            #screenPosition = py.Vector2(entity.rect.topleft) - self.camera.offset
-            #py.draw.rect(self.screen, "red",
-            #             py.FRect(screenPosition, entity.rect.size), 1)
 
     def HandleUserInput(self, dt : float):
         """Handles all the events that happened in the current fram"""
@@ -156,14 +169,11 @@ class Game:
 
         # only true when mouse just got pressed
         if py.mouse.get_just_pressed()[0]:
-            bullet = self.player.Attack(py.mouse.get_pos())
-            self.spacialGrid.InsertBullet(bullet)
-            self.allEntities.add(bullet)
-            self.bulletGroup.add(bullet)
+            self.CreateBullet()
 
-    def PlayerAttack(self):
-        """Shoots a bullet from the player when a mouse is clicked"""
-        bullet = self.player.Attack(py.mouse.get_pos())
+    def CreateBullet(self):
+        """Creates a bullet when this function is called and stores it into the required groups"""
+        bullet = self.player.Attack((self.camera.ScreenToWorld(self.scale_position(py.mouse.get_pos()))))
         self.spacialGrid.InsertBullet(bullet)
         self.allEntities.add(bullet)
         self.bulletGroup.add(bullet)
