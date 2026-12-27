@@ -115,7 +115,20 @@ class Game:
         """Moves all the bullets currently in the bullet group"""
         for bullet in self.bulletGroup:
             bullet : Bullet
-            self.MoveContent(bullet, bullet.NextMove(dt))
+            # if the bullet should still move
+            if bullet.HasRangeLeft() and self.IsInSpatialGrid(bullet):
+                self.MoveContent(bullet, bullet.NextMove(dt))
+                bullet.ReduceRemainingRange(dt)
+            else:
+                bullet.kill()
+
+    def IsInSpatialGrid(self, content : AContent) -> bool:
+        """Determines if the given content is in the bounds of the spacial grid"""
+        xAxis = content.rect.center[0]
+        yAxis = content.rect.center[1]
+
+        # player bounds is 4000 so player bound (4000) - world bound (5000) is -1000. *NOTE* they are both square
+        return not (xAxis < -1000 or xAxis >= self.WORLDWIDTH or yAxis < -1000 or yAxis >= self.WORLDHEIGHT)
 
     def MoveEnemies(self, dt : float):
         """Moves all the enemies"""
@@ -217,8 +230,8 @@ class Game:
         visibleArea = self.camera.GetVisibleArea()
 
         for attempt in range(20):
-            x = random.randint(0, self.WORLDWIDTH - width)
-            y = random.randint(0, self.WORLDHEIGHT - height)
+            x = random.randint(-1000, self.WORLDWIDTH - width)
+            y = random.randint(-1000, self.WORLDHEIGHT - height)
 
             possibleRect = py.FRect(x, y, width, height)
 

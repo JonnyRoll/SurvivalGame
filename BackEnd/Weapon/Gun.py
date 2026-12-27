@@ -5,7 +5,7 @@ import pygame as py
 
 class Gun(AWeapon):
     def __init__(self):
-        super().__init__(10, 50, 5, 5, 5, False)
+        super().__init__(10, 900, 5, 5, 5, False)
 
 
     def Attack(self, direction: py.Vector2, staringPoint : tuple[float, float]):
