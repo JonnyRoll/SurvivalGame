@@ -309,13 +309,6 @@ class Game:
     # End Region
 
 
-
-
-
-    def RemoveDeadEntity(self):
-        """Removes all the dead entity's from the spacial grid"""
-
-
 # This will run the game!
 if __name__ == "__main__":
     game = Game()
