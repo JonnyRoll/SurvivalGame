@@ -51,6 +51,8 @@ class Game:
         self.SPAWN_INTERVAL = 0.25
         self.spawnTimer = 0.0
 
+    # Region Scaling
+
     def scale_image(self, image):
         """
         Rescales the given image to fit withing this screen
@@ -71,6 +73,11 @@ class Game:
             x * self.SCREENWIDTH / self.screen.get_width(), # 1920 / the actual screen width
             y * self.SCREENHEIGHT / self.screen.get_height() # 1080 / the actual screen height
         )
+
+    # End Region
+
+
+    # Region Game Loop
 
     def Run(self):
         """Control the game loop, will be called in every fram"""
@@ -106,10 +113,39 @@ class Game:
         self.HandleUserInput(dt)
         self.MoveAllEntities(dt)
 
+    # End Region
+
+
+    # Region Non-Player Movement
+
     def MoveAllEntities(self, dt : float):
         """Moves all the entities"""
         self.MoveEnemies(dt)
         self.MoveBullets(dt)
+
+    def MoveEnemies(self, dt: float):
+        """Moves all the enemies"""
+        for enemy in self.enemyGroup:
+            enemy: AEnemy
+            playerPos = py.Vector2(self.player.GetPosition())
+            enemyPos = py.Vector2(enemy.GetPosition())
+            MovementVector = enemy.MovementVector(playerPos)
+
+            # all possible direction the enemy can move towards
+            possibleHitbox = [enemy.NextPosition(MovementVector, dt),
+                              enemy.NextPosition(enemy.MovementVector(py.Vector2(enemyPos.x, playerPos.y)), dt),
+                              enemy.NextPosition(enemy.MovementVector(py.Vector2(playerPos.x, enemyPos.y)), dt),
+                              enemy.NextPosition(MovementVector.rotate(90), dt),
+                              # allows enemy to move around the obstacle
+                              enemy.NextPosition(MovementVector.rotate(-90), dt)
+                              # allows enemy to move around the obstacle
+                              ]
+
+            # moves said enemy in the first direction that is available, if non-available enemy will not move
+            for possiblePos in possibleHitbox:
+                if not self.spacialGrid.EnemyCollision(possiblePos, enemy):
+                    self.MoveContent(enemy, possiblePos)
+                    break
 
     def MoveBullets(self, dt : float):
         """Moves all the bullets currently in the bullet group"""
@@ -124,35 +160,10 @@ class Game:
 
     def IsInSpatialGrid(self, content : AContent) -> bool:
         """Determines if the given content is in the bounds of the spacial grid"""
-        xAxis = content.rect.center[0]
-        yAxis = content.rect.center[1]
+        xAxis, yAxis = content.rect.center
 
         # player bounds is 4000 so player bound (4000) - world bound (5000) is -1000. *NOTE* they are both square
         return not (xAxis < -1000 or xAxis >= self.WORLDWIDTH or yAxis < -1000 or yAxis >= self.WORLDHEIGHT)
-
-    def MoveEnemies(self, dt : float):
-        """Moves all the enemies"""
-        for enemy in self.enemyGroup:
-            enemy : AEnemy
-            playerPos = py.Vector2(self.player.GetPosition())
-            enemyPos = py.Vector2(enemy.GetPosition())
-            MovementVector = enemy.MovementVector(playerPos)
-
-            # all possible direction the enemy can move towards
-            possibleHitbox = [enemy.NextPosition(MovementVector, dt),
-                              enemy.NextPosition(enemy.MovementVector(py.Vector2(enemyPos.x, playerPos.y)), dt),
-                              enemy.NextPosition(enemy.MovementVector(py.Vector2(playerPos.x, enemyPos.y)), dt),
-                              enemy.NextPosition(MovementVector.rotate(90), dt), # allows enemy to move around the obstacle
-                              enemy.NextPosition(MovementVector.rotate(-90), dt) # allows enemy to move around the obstacle
-                              ]
-
-            # moves said enemy in the first direction that is available, if non-available enemy will not move
-            for possiblePos in possibleHitbox:
-                if not self.spacialGrid.EnemyCollision(possiblePos, enemy):
-                    self.MoveContent(enemy, possiblePos)
-                    break
-
-
 
     def MoveContent(self, content : AContent, newHitbox : py.FRect):
         """updates the given contents position to the given hitbox, moving the player and updating its position on the spacial grid"""
@@ -169,12 +180,9 @@ class Game:
         if changedCell:
             self.spacialGrid.InsertEnemy(content) if isinstance(content, AEnemy) else self.spacialGrid.InsertBullet(content)
 
-    def Draw(self):
-        """Draws all the entries that are currently in the game"""
-        # display all entity in the group
-        for entity in self.allEntities:
-            position = self.camera.WorldToScreen(entity.rect.topleft)
-            self.renderSurface.blit(entity.image, position)
+    # End Region
+
+    # Region Player Input
 
     def HandleUserInput(self, dt : float):
         """Handles all the events that happened in the current fram"""
@@ -183,13 +191,6 @@ class Game:
         # only true when mouse just got pressed
         if py.mouse.get_just_pressed()[0]:
             self.CreateBullet()
-
-    def CreateBullet(self):
-        """Creates a bullet when this function is called and stores it into the required groups"""
-        bullet = self.player.Attack((self.camera.ScreenToWorld(self.scale_position(py.mouse.get_pos()))))
-        self.spacialGrid.InsertBullet(bullet)
-        self.allEntities.add(bullet)
-        self.bulletGroup.add(bullet)
 
     def PlayerMovement(self, dt : float):
         """Moves the player based on which key is pressed"""
@@ -209,11 +210,16 @@ class Game:
             newHitBox.clamp_ip(self.playerBounds)
             self.player.Move(newHitBox)
 
-    def CollisionHandling(self):
-        """Handles the collision between all content in the game"""
+    def CreateBullet(self):
+        """Creates a bullet when this function is called and stores it into the required groups"""
+        bullet = self.player.Attack((self.camera.ScreenToWorld(self.scale_position(py.mouse.get_pos()))))
+        self.spacialGrid.InsertBullet(bullet)
+        self.allEntities.add(bullet)
+        self.bulletGroup.add(bullet)
 
-    def RemoveDeadEntity(self):
-        """Removes all the dead entity's from the spacial grid"""
+    # End Region
+
+    # Region Enemy Spawning
 
     def SpawnEnemy(self):
         """Spawns an enemy on the board and places him in the correct grid in the spacial grid"""
@@ -244,7 +250,24 @@ class Game:
             return possibleRect
         return None
 
+    # End Region
 
+    # Region Display
+
+    def Draw(self):
+        """Draws all the entries that are currently in the game"""
+        # display all entity in the group
+        for entity in self.allEntities:
+            position = self.camera.WorldToScreen(entity.rect.topleft)
+            self.renderSurface.blit(entity.image, position)
+
+    # End Region
+
+    def CollisionHandling(self):
+        """Handles the collision between all content in the game"""
+
+    def RemoveDeadEntity(self):
+        """Removes all the dead entity's from the spacial grid"""
 
 
 # This will run the game!
