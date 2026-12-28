@@ -10,10 +10,17 @@ class AEntity(AContent):
         self.isInvincible = isInvincible
         self.health = health
 
+    def isAlive(self) -> bool :
+        """Checks if this entity should still be contained in the game"""
+        return self.health > 0
 
     def TakeDamage(self, damageTaken: float):
         """Reduces the health of this entity by the given amount"""
         self.health -= damageTaken
+        if not self.isAlive():
+            self.kill()
+
+
 
 
 

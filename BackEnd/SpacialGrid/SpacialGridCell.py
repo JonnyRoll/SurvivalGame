@@ -1,5 +1,4 @@
-from BackEnd.Content.AContent import AContent
-from pygame import FRect, Surface, SRCALPHA
+import pygame as py
 from BackEnd.Content.Bullet import Bullet
 from BackEnd.Content.Entity.Enemy.AEnemy import AEnemy
 
@@ -7,8 +6,8 @@ from BackEnd.Content.Entity.Enemy.AEnemy import AEnemy
 class SpacialGridCell():
 
     def __init__(self):
-        self.enemies: set[AEnemy] = set()
-        self.bullets: set[Bullet] = set()
+        self.enemies: py.sprite.Group = py.sprite.Group()
+        self.bullets: py.sprite.Group = py.sprite.Group()
 
     def InsertEnemy(self, newEnemy : AEnemy):
         """Adds the given enemy to the set of content in this cell"""
@@ -25,7 +24,3 @@ class SpacialGridCell():
     def RemoveBullet(self, oldBullet: Bullet):
         """removes the given bullet form the set of content in this cell"""
         self.bullets.remove(oldBullet)
-
-    def GetEnemies(self):
-        """Returns all the Enemies that is currently in this cell"""
-        return self.enemies

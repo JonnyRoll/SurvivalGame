@@ -17,6 +17,3 @@ class BasicEnemy(AEnemy):
     def Collides(self, allOtherContent: list[AContent]):
         """Checks if this content collides with any of the other contents from the given list of contents"""
         pass
-
-    def isAlive(self):
-        pass

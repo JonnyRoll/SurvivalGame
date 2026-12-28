@@ -7,9 +7,9 @@ class AContent(py.sprite.Sprite, ABC):
     def __init__(self, rect : py.FRect, speed : float):
         """The contractor which will define what variables this call has"""
         super().__init__()
-        self.rect = rect
-        self.speed = speed
-        self.image = py.Surface((32, 32)) # the size of the content this should change for bullets
+        self.rect : py.FRect = rect
+        self.speed : float = speed
+        self.image : py.Surface = py.Surface((32, 32)) # the size of the content this should change for bullets
 
     def Center(self):
         """Gives the center of this content, in other words it's position"""
@@ -32,16 +32,17 @@ class AContent(py.sprite.Sprite, ABC):
         return self.rect.move(movement.x, movement.y)
 
     @abstractmethod
-    def Collides(self, allOtherContent : list[AContent]):
-        """Checks if this content collides with any of the other contents from the given list of contents"""
-
-    @abstractmethod
-    def isAlive(self):
-        """Checks if this content should still be contained in the game"""
+    def Collides(self, otherContent : list[AContent]) -> AContent | None:
+        """
+        Varifies if this content collides with any of content from the given list
+        :return the object this entity collides with if a collision occurred,
+                otherwise return None
+        """
 
     def GetPosition(self):
         """returns the center vector associated with the player position"""
         return self.rect.center
+
 
 
 

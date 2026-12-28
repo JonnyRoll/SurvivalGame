@@ -111,14 +111,15 @@ class Game:
             self.spawnTimer -= self.SPAWN_INTERVAL
 
         self.HandleUserInput(dt)
-        self.MoveAllEntities(dt)
+        self.MoveAllNonPlayerContent(dt)
+        self.EntityCollisions()
 
     # End Region
 
 
     # Region Non-Player Movement
 
-    def MoveAllEntities(self, dt : float):
+    def MoveAllNonPlayerContent(self, dt : float):
         """Moves all the entities"""
         self.MoveEnemies(dt)
         self.MoveBullets(dt)
@@ -263,8 +264,42 @@ class Game:
 
     # End Region
 
-    def CollisionHandling(self):
-        """Handles the collision between all content in the game"""
+    # Region Entity Collision
+
+    def EntityCollisions(self):
+        """
+        Handles the collision between all different content interactions with one another in the game
+        The interaction are handled in the following order;
+        1. Bullet with and Enemy
+        2. Enemy with a player
+        """
+        self.BulletEnemyCollision()
+
+
+
+    def BulletEnemyCollision(self):
+        """Handles collision between bullets shoot by the player and the enemies on the board"""
+        for bullet in self.bulletGroup:
+            bullet : Bullet
+            relevantCells = self.spacialGrid.GetCells(bullet.rect)
+
+            # Accumulator : stores all the enemies currently counted who are in the relevant cells
+            enemiesInCells : list[AEnemy] = list()
+            for cell in relevantCells:
+                enemiesInCells.extend(cell.enemies)
+
+            hitEnemy = bullet.Collides(enemiesInCells)
+            if hitEnemy is not None:
+                hitEnemy : AEnemy
+                hitEnemy.TakeDamage(bullet.damage)
+
+                bullet.kill()
+
+    # End Region
+
+
+
+
 
     def RemoveDeadEntity(self):
         """Removes all the dead entity's from the spacial grid"""
