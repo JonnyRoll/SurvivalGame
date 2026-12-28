@@ -29,7 +29,7 @@ class Game:
         self.WORLDWIDTH = 5000
         self.WORLDHEIGHT = 5000
 
-        self.player = BasicPlayer(py.FRect(1500, 1500, 32, 32), Gun())
+        self.player : BasicPlayer = BasicPlayer(py.FRect(1500, 1500, 32, 32), Gun())
         self.playerBounds = py.FRect(0, 0, 4000, 4000)
 
         self.spacialGrid = SpacialGrid(self.WORLDWIDTH, self.WORLDHEIGHT)
@@ -113,6 +113,10 @@ class Game:
         self.HandleUserInput(dt)
         self.MoveAllNonPlayerContent(dt)
         self.EntityCollisions()
+
+        # checks if the player is dead
+        if not self.player.isAlive():
+            self.running = False
 
     # End Region
 
@@ -274,8 +278,19 @@ class Game:
         2. Enemy with a player
         """
         self.BulletEnemyCollision()
+        self.PlayerEnemyCollision()
 
+    def PlayerEnemyCollision(self):
+        """Handles collision between the player and the enemies on the board"""
 
+        relevantCells = self.spacialGrid.GetCells(self.player.rect)
+
+        for cell in relevantCells:
+            hit = self.player.Collides(cell.enemies)
+            if hit is not None:
+                hit: AEnemy
+                self.player.TakeDamage(hit.attackPower)
+                return
 
     def BulletEnemyCollision(self):
         """Handles collision between bullets shoot by the player and the enemies on the board"""
@@ -283,17 +298,13 @@ class Game:
             bullet : Bullet
             relevantCells = self.spacialGrid.GetCells(bullet.rect)
 
-            # Accumulator : stores all the enemies currently counted who are in the relevant cells
-            enemiesInCells : list[AEnemy] = list()
             for cell in relevantCells:
-                enemiesInCells.extend(cell.enemies)
-
-            hitEnemy = bullet.Collides(enemiesInCells)
-            if hitEnemy is not None:
-                hitEnemy : AEnemy
-                hitEnemy.TakeDamage(bullet.damage)
-
-                bullet.kill()
+                hitEnemy = bullet.Collides(cell.enemies)
+                if hitEnemy is not None:
+                    hitEnemy: AEnemy
+                    hitEnemy.TakeDamage(bullet.damage)
+                    bullet.kill()
+                    break # moves to the next bullet as this one already hit somthing
 
     # End Region
 

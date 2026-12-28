@@ -16,10 +16,6 @@ class Bullet(AContent):
     def MovementVector(self, destination: py.Vector2) -> py.Vector2:
         """Find the direction vector for the content to move towards the destination"""
 
-    def Collides(self, otherContent: list[AContent]) -> AContent | None:
-        return self.rect.collideobjects(otherContent)
-
-
     def isAlive(self):
         """Checks if this content should still be contained in the game"""
 

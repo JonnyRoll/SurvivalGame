@@ -31,13 +31,13 @@ class AContent(py.sprite.Sprite, ABC):
 
         return self.rect.move(movement.x, movement.y)
 
-    @abstractmethod
-    def Collides(self, otherContent : list[AContent]) -> AContent | None:
+    def Collides(self, otherContent : py.sprite.Group) -> AContent | None:
         """
         Varifies if this content collides with any of content from the given list
         :return the object this entity collides with if a collision occurred,
                 otherwise return None
         """
+        return py.sprite.spritecollideany(self, otherContent)
 
     def GetPosition(self):
         """returns the center vector associated with the player position"""

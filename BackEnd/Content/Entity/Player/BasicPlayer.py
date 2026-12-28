@@ -18,10 +18,3 @@ class BasicPlayer(APlayer):
         directionVector = (destination - py.Vector2(self.rect.center)).normalize()
         return self.weapon.Attack(directionVector, self.rect.center)
 
-    def Collides(self, allOtherContent: list[AContent]):
-        """Checks if this content collides with any of the other contents from the given list of contents"""
-        pass
-
-    def isAlive(self):
-        pass
-
