@@ -300,6 +300,7 @@ class Game:
 
             for cell in relevantCells:
                 hitEnemy = bullet.Collides(cell.enemies)
+
                 if hitEnemy is not None:
                     hitEnemy: AEnemy
                     hitEnemy.TakeDamage(bullet.damage)
@@ -307,6 +308,13 @@ class Game:
                     break # moves to the next bullet as this one already hit somthing
 
     # End Region
+
+
+
+
+
+    def RemoveDeadEntity(self):
+        """Removes all the dead entity's from the spacial grid"""
 
 
 # This will run the game!

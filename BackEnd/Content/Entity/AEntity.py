@@ -1,8 +1,10 @@
+from abc import ABC
+
 import pygame as py
 from BackEnd.Content.AContent import AContent
 
 
-class AEntity(AContent):
+class AEntity(AContent, ABC):
     """this class is wheat every enemy or player will be"""
     
     def __init__(self, health : float, rect : py.FRect, speed : float, isInvincible : bool ):
