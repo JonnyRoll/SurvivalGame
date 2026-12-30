@@ -8,7 +8,7 @@ class BasicEnemy(AEnemy):
 
     def __init__(self, rect : FRect):
         super().__init__(25, rect, 120, 10, False)
-        self.image.fill("Green")
+        self.image.fill("red")
 
     def Attack(self, position : tuple[int, int]):
         """Tells this player's weapon to attack in the direction of the given position"""

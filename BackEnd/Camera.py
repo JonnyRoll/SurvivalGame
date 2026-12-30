@@ -15,7 +15,7 @@ class Camera:
         """Centers the camera on the player."""
         self.offset = py.Vector2(playerPosition) - self.screenCenter
 
-    def WorldToScreen(self, position) -> py.Vector2:
+    def WorldToScreen(self, position = (0,0)) -> py.Vector2:
         """Determines where an object in your world should be drawn on your rendering surface."""
         return py.Vector2(position) - self.offset
 

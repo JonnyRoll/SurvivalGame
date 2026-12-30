@@ -10,7 +10,7 @@ class BasicPlayer(APlayer):
 
     def __init__(self, rect : FRect, weapon : AWeapon):
         super().__init__(100, rect, 300, weapon, False)
-        self.image.fill("white")
+        self.image.fill((144,213,255))
 
     def Attack(self, destination : py.Vector2):
         """Tells this player's weapon to attack in the direction of the given destination, the weapon will shoot based on the destination vector given to it"""

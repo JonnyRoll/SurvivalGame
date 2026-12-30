@@ -28,22 +28,23 @@ class Game:
 
     def __init__(self):
         # Region Variables
-        self.SCREENWIDTH = 1920
-        self.SCREENHEIGHT = 1080
+        self.SCREEN_WIDTH = 1920
+        self.SCREEN_HEIGHT = 1080
 
-        self.WORLDWIDTH = 5000
-        self.WORLDHEIGHT = 5000
+        self.WORLD_WIDTH = 5300
+        self.WORLD_HEIGHT = 5300
+
+        self.screen = create_window(self.SCREEN_WIDTH, self.SCREEN_HEIGHT)
+        self.renderSurface = py.Surface((self.SCREEN_WIDTH, self.SCREEN_HEIGHT))
+        self.background = py.image.load("../Assest/Ground.png").convert()
 
         self.player : BasicPlayer = BasicPlayer(py.FRect(1500, 1500, 32, 32), Gun())
-        self.playerBounds = py.FRect(0, 0, 4000, 4000)
+        self.playerBounds = py.FRect(500, 500, 4000, 4000)
 
-        self.spacialGrid = SpacialGrid(self.WORLDWIDTH, self.WORLDHEIGHT)
+        self.spacialGrid = SpacialGrid(self.WORLD_WIDTH, self.WORLD_HEIGHT)
 
         self.clock = py.time.Clock()
         self.running = True
-
-        self.screen = create_window(self.SCREENWIDTH, self.SCREENHEIGHT)
-        self.renderSurface = py.Surface((self.SCREENWIDTH, self.SCREENHEIGHT))
 
         self.allEntities = py.sprite.Group()
         self.allEntities.add(self.player)
@@ -51,7 +52,7 @@ class Game:
         self.enemyGroup = py.sprite.Group()
         self.bulletGroup = py.sprite.Group()
 
-        self.camera = Camera(self.SCREENWIDTH, self.SCREENHEIGHT)
+        self.camera = Camera(self.SCREEN_WIDTH, self.SCREEN_HEIGHT)
 
         self.score = 0
         # End Region
@@ -79,8 +80,8 @@ class Game:
         """Rescales coordinates to fit the actual window displayed on the screen"""
         x, y = position # the position passed (for the full 1920 x 1080)
         return (
-            x * self.SCREENWIDTH / self.screen.get_width(), # 1920 / the actual screen width
-            y * self.SCREENHEIGHT / self.screen.get_height() # 1080 / the actual screen height
+            x * self.SCREEN_WIDTH / self.screen.get_width(),  # 1920 / the actual screen width
+            y * self.SCREEN_HEIGHT / self.screen.get_height() # 1080 / the actual screen height
         )
 
     # End Region
@@ -95,7 +96,6 @@ class Game:
         while self.running:
             dt = self.clock.tick(60) / 1000.0
 
-            self.renderSurface.fill("black")
             self.GameLoop(dt)
             self.camera.Update(self.player.rect.center)
 
@@ -165,19 +165,20 @@ class Game:
         """Moves all the bullets currently in the bullet group"""
         for bullet in self.bulletGroup:
             bullet : Bullet
+            #next possible position for the bullet
+            nextPosition = bullet.NextMove(dt)
             # if the bullet should still move
-            if bullet.HasRangeLeft() and self.IsInSpatialGrid(bullet):
-                self.MoveContent(bullet, bullet.NextMove(dt))
+            if bullet.HasRangeLeft() and self.IsInSpatialGrid(nextPosition):
+                self.MoveContent(bullet, nextPosition)
                 bullet.ReduceRemainingRange(dt)
             else:
                 bullet.kill()
 
-    def IsInSpatialGrid(self, content : AContent) -> bool:
-        """Determines if the given content is in the bounds of the spacial grid"""
-        xAxis, yAxis = content.rect.center
+    def IsInSpatialGrid(self, hitbox : py.FRect) -> bool:
+        """Determines if the given hitbox is in the bounds of the spacial grid"""
+        xAxis, yAxis = hitbox.center
 
-        # player bounds is 4000 so player bound (4000) - world bound (5000) is -1000. *NOTE* they are both square
-        return not (xAxis < -1000 or xAxis >= self.WORLDWIDTH or yAxis < -1000 or yAxis >= self.WORLDHEIGHT)
+        return 0 <= xAxis < self.WORLD_WIDTH and 0 <= yAxis < self.WORLD_HEIGHT
 
     def MoveContent(self, content : AContent, newHitbox : py.FRect):
         """updates the given contents position to the given hitbox, moving the player and updating its position on the spacial grid"""
@@ -250,8 +251,8 @@ class Game:
         visibleArea = self.camera.GetVisibleArea()
 
         for attempt in range(20):
-            x = random.randint(-1000, self.WORLDWIDTH - width)
-            y = random.randint(-1000, self.WORLDHEIGHT - height)
+            x = random.randint(-1000, self.WORLD_WIDTH - width)
+            y = random.randint(-1000, self.WORLD_HEIGHT - height)
 
             possibleRect = py.FRect(x, y, width, height)
 
@@ -270,7 +271,8 @@ class Game:
 
     def Draw(self):
         """Highest level draw function, responsible for calling helpers to draw the respective section of the game"""
-        self.DrawPlayerBoarder()
+        self.renderSurface.fill("black")
+        self.renderSurface.blit(self.background, self.camera.WorldToScreen((-500, -250)))
         self.DrawContent()
         self.DisplayScore()
         self.DisplayHealth()
@@ -282,18 +284,6 @@ class Game:
             position = self.camera.WorldToScreen(entity.rect.topleft)
             self.renderSurface.blit(entity.image, position)
 
-    def DrawPlayerBoarder(self):
-        """Draws the player's travel boarder on the screen, allows the user to see where his walkable area ends"""
-        # converts top left corner from world coordinate to screen coordinates (currently at [0,0])
-        position = self.camera.WorldToScreen(self.playerBounds.topleft)
-
-        py.draw.rect(
-            self.renderSurface,
-            "red",
-            (position, self.playerBounds.size),
-            width=2
-        )
-
     def DisplayScore(self):
         """Displays the score board of the game on the screen"""
         textScore = font.render(f"Score : {self.score}", True, "White")
@@ -303,7 +293,7 @@ class Game:
         """Displays the current players health on the screen"""
         textHealth = font.render(f"Health :", True, "White")
         self.renderSurface.blit(textHealth)  # use false so we keep the pixelated look
-        py.draw.rect(self.renderSurface, "red", ((textHealth.width + 5, 10), (400,20)))
+        py.draw.rect(self.renderSurface, "black", ((textHealth.width + 5, 10), (400,20)))
         py.draw.rect(self.renderSurface, "green", ((textHealth.width + 5, 10), (self.player.health * 4, 20)))
 
     # End Region
