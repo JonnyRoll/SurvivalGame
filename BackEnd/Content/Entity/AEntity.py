@@ -12,15 +12,20 @@ class AEntity(AContent, ABC):
         self.isInvincible = isInvincible
         self.health = health
 
-    def isAlive(self) -> bool :
+    def isDead(self) -> bool :
         """Checks if this entity should still be contained in the game"""
-        return self.health > 0
+        return self.health <= 0
 
-    def TakeDamage(self, damageTaken: float):
-        """Reduces the health of this entity by the given amount"""
+    def HitEntity(self, damageTaken: float) -> bool:
+        """
+        Reduces the entity's health by the given damage amount.
+        If the entity dies, removes it from all sprite groups.
+        Returns True if the entity is dead, otherwise False.
+        """
         self.health -= damageTaken
-        if not self.isAlive():
+        if wasEntityKilled := self.isDead():
             self.kill()
+        return wasEntityKilled
 
 
 

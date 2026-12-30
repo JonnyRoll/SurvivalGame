@@ -8,7 +8,7 @@ from BackEnd.Content.Entity.Enemy.BasicEnemy import BasicEnemy
 from BackEnd.Content.Entity.Player.BasicPlayer import BasicPlayer
 from BackEnd.SpacialGrid.SpacialGrid import SpacialGrid
 from BackEnd.Weapon.Gun import Gun
-from BackEnd.Events import SPAWN_ENEMY, END_INVINCIBILITY
+from BackEnd.Events import SPAWN_ENEMY, END_INVINCIBILITY, INCREASE_SCORE
 
 py.init()
 def create_window(width, height):
@@ -20,11 +20,14 @@ def create_window(width, height):
         (int(width * scale), int(height * scale))
     )
 
+# text font
+font = py.font.SysFont("Arial", 32)
+
 class Game:
     """This is the game class, and instance of this will make the game run"""
 
     def __init__(self):
-        # region variables
+        # Region Variables
         self.SCREENWIDTH = 1920
         self.SCREENHEIGHT = 1080
 
@@ -50,9 +53,12 @@ class Game:
 
         self.camera = Camera(self.SCREENWIDTH, self.SCREENHEIGHT)
 
-        # end region
+        self.score = 0
+        # End Region
 
+        # Region Event Timer
         py.time.set_timer(SPAWN_ENEMY, 250) # every 0.25 seconds the spawn time event will be hit
+        py.time.set_timer(INCREASE_SCORE, 1000) # every 1 second the game score increases by 1
 
     # Region Scaling
 
@@ -92,11 +98,9 @@ class Game:
             self.renderSurface.fill("black")
             self.GameLoop(dt)
             self.camera.Update(self.player.rect.center)
-            self.DrawContent()
 
+            self.Draw()
             self.screen.blit(self.scale_image(self.renderSurface), (0, 0))
-
-
             py.display.flip()
 
     def GameLoop(self, dt: float):
@@ -112,13 +116,15 @@ class Game:
                 self.SpawnEnemy()
             if event.type == END_INVINCIBILITY:
                 self.player.isInvincible = False
+            if event.type == INCREASE_SCORE:
+                self.score += 1
 
         self.HandleUserInput(dt)
         self.MoveAllNonPlayerContent(dt)
         self.EntityCollisions()
 
         # checks if the player is dead
-        if not self.player.isAlive():
+        if self.player.isDead():
             self.running = False
 
     # End Region
@@ -262,12 +268,43 @@ class Game:
 
     # Region Display
 
+    def Draw(self):
+        """Highest level draw function, responsible for calling helpers to draw the respective section of the game"""
+        self.DrawPlayerBoarder()
+        self.DrawContent()
+        self.DisplayScore()
+        self.DisplayHealth()
+
     def DrawContent(self):
         """Draws all the content that are currently in the game"""
         # display all entity in the group
         for entity in self.allEntities:
             position = self.camera.WorldToScreen(entity.rect.topleft)
             self.renderSurface.blit(entity.image, position)
+
+    def DrawPlayerBoarder(self):
+        """Draws the player's travel boarder on the screen, allows the user to see where his walkable area ends"""
+        # converts top left corner from world coordinate to screen coordinates (currently at [0,0])
+        position = self.camera.WorldToScreen(self.playerBounds.topleft)
+
+        py.draw.rect(
+            self.renderSurface,
+            "red",
+            (position, self.playerBounds.size),
+            width=2
+        )
+
+    def DisplayScore(self):
+        """Displays the score board of the game on the screen"""
+        textScore = font.render(f"Score : {self.score}", True, "White")
+        self.renderSurface.blit(textScore, (550, 0)) # use false so we keep the pixelated look
+
+    def DisplayHealth(self):
+        """Displays the current players health on the screen"""
+        textHealth = font.render(f"Health :", True, "White")
+        self.renderSurface.blit(textHealth)  # use false so we keep the pixelated look
+        py.draw.rect(self.renderSurface, "red", ((textHealth.width + 5, 10), (400,20)))
+        py.draw.rect(self.renderSurface, "green", ((textHealth.width + 5, 10), (self.player.health * 4, 20)))
 
     # End Region
 
@@ -292,7 +329,7 @@ class Game:
             hit = self.player.Collides(cell.enemies)
             if not (hit is None or self.player.isInvincible) :
                 hit: AEnemy
-                self.player.TakeDamage(hit.attackPower)
+                self.player.HitEntity(hit.attackPower)
                 self.player.setInvincable()
                 return
 
@@ -307,7 +344,7 @@ class Game:
 
                 if hitEnemy is not None:
                     hitEnemy: AEnemy
-                    hitEnemy.TakeDamage(bullet.damage)
+                    self.score += 5 if  hitEnemy.HitEntity(bullet.damage) else 0
                     bullet.kill()
                     break # moves to the next bullet as this one already hit somthing
 
