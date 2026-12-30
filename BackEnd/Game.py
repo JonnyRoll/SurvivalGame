@@ -58,7 +58,7 @@ class Game:
         # End Region
 
         # Region Event Timer
-        py.time.set_timer(SPAWN_ENEMY, 250) # every 0.25 seconds the spawn time event will be hit
+        py.time.set_timer(SPAWN_ENEMY, 500) # every 0.5 seconds an enemy will spawn
         py.time.set_timer(INCREASE_SCORE, 1000) # every 1 second the game score increases by 1
 
     # Region Scaling
