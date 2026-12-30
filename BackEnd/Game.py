@@ -8,6 +8,7 @@ from BackEnd.Content.Entity.Enemy.BasicEnemy import BasicEnemy
 from BackEnd.Content.Entity.Player.BasicPlayer import BasicPlayer
 from BackEnd.SpacialGrid.SpacialGrid import SpacialGrid
 from BackEnd.Weapon.Gun import Gun
+from BackEnd.Events import SPAWN_ENEMY, END_INVINCIBILITY
 
 py.init()
 def create_window(width, height):
@@ -23,6 +24,7 @@ class Game:
     """This is the game class, and instance of this will make the game run"""
 
     def __init__(self):
+        # region variables
         self.SCREENWIDTH = 1920
         self.SCREENHEIGHT = 1080
 
@@ -48,8 +50,9 @@ class Game:
 
         self.camera = Camera(self.SCREENWIDTH, self.SCREENHEIGHT)
 
-        self.SPAWN_INTERVAL = 0.25
-        self.spawnTimer = 0.0
+        # end region
+
+        py.time.set_timer(SPAWN_ENEMY, 250) # every 0.25 seconds the spawn time event will be hit
 
     # Region Scaling
 
@@ -86,16 +89,13 @@ class Game:
         while self.running:
             dt = self.clock.tick(60) / 1000.0
 
-            for event in py.event.get():
-                if event.type == py.QUIT or (event.type == py.KEYDOWN and event.key == py.K_ESCAPE):
-                    self.running = False
-
             self.renderSurface.fill("black")
             self.GameLoop(dt)
             self.camera.Update(self.player.rect.center)
-            self.Draw()
+            self.DrawContent()
 
             self.screen.blit(self.scale_image(self.renderSurface), (0, 0))
+
 
             py.display.flip()
 
@@ -104,11 +104,14 @@ class Game:
         this method will be called at every fram after making sure we didn't close the game!
         each operation will be doe per fram and movement will happen based on time passed since last call
         """
-        self.spawnTimer += dt
-        # know when to spawn enemy
-        if self.spawnTimer >= self.SPAWN_INTERVAL:
-            self.SpawnEnemy()
-            self.spawnTimer -= self.SPAWN_INTERVAL
+
+        for event in py.event.get():
+            if event.type == py.QUIT or (event.type == py.KEYDOWN and event.key == py.K_ESCAPE):
+                self.running = False
+            if event.type == SPAWN_ENEMY:
+                self.SpawnEnemy()
+            if event.type == END_INVINCIBILITY:
+                self.player.isInvincible = False
 
         self.HandleUserInput(dt)
         self.MoveAllNonPlayerContent(dt)
@@ -259,8 +262,8 @@ class Game:
 
     # Region Display
 
-    def Draw(self):
-        """Draws all the entries that are currently in the game"""
+    def DrawContent(self):
+        """Draws all the content that are currently in the game"""
         # display all entity in the group
         for entity in self.allEntities:
             position = self.camera.WorldToScreen(entity.rect.topleft)
@@ -287,9 +290,10 @@ class Game:
 
         for cell in relevantCells:
             hit = self.player.Collides(cell.enemies)
-            if hit is not None:
+            if not (hit is None or self.player.isInvincible) :
                 hit: AEnemy
                 self.player.TakeDamage(hit.attackPower)
+                self.player.setInvincable()
                 return
 
     def BulletEnemyCollision(self):

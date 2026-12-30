@@ -11,7 +11,7 @@ class Bullet(AContent):
         self.range = rangeRemaining
         self.damage = damage
         self.image = py.Surface((15,15))
-        self.image.fill("yellow")
+        self.image.fill("red")
 
     def MovementVector(self, destination: py.Vector2) -> py.Vector2:
         """Find the direction vector for the content to move towards the destination"""
