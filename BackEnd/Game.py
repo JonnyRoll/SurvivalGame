@@ -121,13 +121,15 @@ class Game:
             if event.type == RELOAD_AMMO:
                 self.player.RefillAmmo()
 
+        # checks if the player is dead
+        if self.player.isDead():
+            self.running = False
+
         self.HandleUserInput(dt)
         self.MoveAllNonPlayerContent(dt)
         self.EntityCollisions()
 
-        # checks if the player is dead
-        if self.player.isDead():
-            self.running = False
+
 
     # End Region
 
