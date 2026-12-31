@@ -8,7 +8,7 @@ from BackEnd.Content.Entity.Enemy.BasicEnemy import BasicEnemy
 from BackEnd.Content.Entity.Player.BasicPlayer import BasicPlayer
 from BackEnd.SpacialGrid.SpacialGrid import SpacialGrid
 from BackEnd.Weapon.Gun import Gun
-from BackEnd.Events import SPAWN_ENEMY, END_INVINCIBILITY, INCREASE_SCORE
+from BackEnd.Events import SPAWN_ENEMY, END_INVINCIBILITY, INCREASE_SCORE, RELOAD_AMMO
 
 py.init()
 def create_window(width, height):
@@ -118,6 +118,8 @@ class Game:
                 self.player.isInvincible = False
             if event.type == INCREASE_SCORE:
                 self.score += 1
+            if event.type == RELOAD_AMMO:
+                self.player.RefillAmmo()
 
         self.HandleUserInput(dt)
         self.MoveAllNonPlayerContent(dt)
@@ -202,10 +204,7 @@ class Game:
     def HandleUserInput(self, dt : float):
         """Handles all the events that happened in the current fram"""
         self.PlayerMovement(dt)
-
-        # only true when mouse just got pressed
-        if py.mouse.get_just_pressed()[0]:
-            self.CreateBullet()
+        self.PlayerWeaponInput()
 
     def PlayerMovement(self, dt : float):
         """Moves the player based on which key is pressed"""
@@ -225,12 +224,23 @@ class Game:
             newHitBox.clamp_ip(self.playerBounds)
             self.player.Move(newHitBox)
 
-    def CreateBullet(self):
-        """Creates a bullet when this function is called and stores it into the required groups"""
+    def PlayerWeaponInput(self):
+        """Handles all the inputs the player can make to their weapon"""
+        key = py.key.get_pressed()
+        if key[py.K_r]:
+            self.player.Reload()
+        # only true when mouse just got pressed
+        if py.mouse.get_just_pressed()[0]:
+            self.PlayerAttack()
+
+    def PlayerAttack(self):
+        """Player will attack when this function is called and stores the bullet (if created) it into the required groups"""
         bullet = self.player.Attack((self.camera.ScreenToWorld(self.scale_position(py.mouse.get_pos()))))
-        self.spacialGrid.InsertBullet(bullet)
-        self.allEntities.add(bullet)
-        self.bulletGroup.add(bullet)
+        # sword swing attack or None will not be stored, sword swing needs to be added
+        if isinstance(bullet, Bullet):
+            self.spacialGrid.InsertBullet(bullet)
+            self.allEntities.add(bullet)
+            self.bulletGroup.add(bullet)
 
     # End Region
 
@@ -276,6 +286,7 @@ class Game:
         self.DrawContent()
         self.DisplayScore()
         self.DisplayHealth()
+        self.DisplayAmmo()
 
     def DrawContent(self):
         """Draws all the content that are currently in the game"""
@@ -287,7 +298,7 @@ class Game:
     def DisplayScore(self):
         """Displays the score board of the game on the screen"""
         textScore = font.render(f"Score : {self.score}", True, "White")
-        self.renderSurface.blit(textScore, (550, 0)) # use false so we keep the pixelated look
+        self.renderSurface.blit(textScore, (self.renderSurface.get_width() - 200,  0)) # use false so we keep the pixelated look
 
     def DisplayHealth(self):
         """Displays the current players health on the screen"""
@@ -295,6 +306,13 @@ class Game:
         self.renderSurface.blit(textHealth)  # use false so we keep the pixelated look
         py.draw.rect(self.renderSurface, "black", ((textHealth.width + 5, 10), (400,20)))
         py.draw.rect(self.renderSurface, "green", ((textHealth.width + 5, 10), (self.player.health * 4, 20)))
+
+    def DisplayAmmo(self):
+        """Displays the current amount of ammo left in the players weapon"""
+        ammoLeft , maxAmmo = self.player.GetAmmoStats()
+        reloadingText = font.render("Reloading!", True, (255, 200, 0))
+        ammoStats = font.render(f"Ammo : {ammoLeft}/{maxAmmo}", True, "White")
+        self.renderSurface.blit(reloadingText if self.player.IsReloading() else ammoStats , (0, 30))  # use false so we keep the pixelated look
 
     # End Region
 

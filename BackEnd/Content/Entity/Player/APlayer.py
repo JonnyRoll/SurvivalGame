@@ -25,7 +25,19 @@ class APlayer(AEntity):
 
     def Reload(self):
         """Tells this player to reload their weapon"""
-        self.weapon.Reload()
+        self.weapon.StartReloading()
+
+    def RefillAmmo(self):
+        """Refiles the players weapon back to its max ammo amount"""
+        self.weapon.RefileAmmo()
 
     def MovementVector(self, destination: py.Vector2) -> py.Vector2:
         return destination
+
+    def GetAmmoStats(self) -> tuple[int, int]:
+        """Retrives the ammo remaing and the max ammo of the weapon heald by this player"""
+        return self.weapon.GetAmmoStats()
+
+    def IsReloading(self) -> bool:
+        """says if the current weapon is currently relaoding"""
+        return self.weapon.isReloading
