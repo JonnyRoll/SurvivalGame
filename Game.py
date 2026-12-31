@@ -36,7 +36,7 @@ class Game:
 
         self.screen = create_window(self.SCREEN_WIDTH, self.SCREEN_HEIGHT)
         self.renderSurface = py.Surface((self.SCREEN_WIDTH, self.SCREEN_HEIGHT))
-        self.background = py.image.load("../Assest/Ground.png").convert()
+        self.background = py.image.load("Assest/Ground.png").convert()
 
         self.player : BasicPlayer = BasicPlayer(py.FRect(1500, 1500, 32, 32), Gun())
         self.playerBounds = py.FRect(500, 500, 4000, 4000)
