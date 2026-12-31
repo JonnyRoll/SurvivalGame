@@ -10,7 +10,7 @@ from ..Content.Entity.Enemy.BasicEnemy import BasicEnemy
 class SpacialGrid():
 
     def __init__(self, width : int, height : int):
-        self.cellSize = 25
+        self.cellSize = 15
         self.spacialGrid= np.empty((math.ceil(height/ self.cellSize), math.ceil(width/ self.cellSize)), dtype=SpacialGridCell)
         # filling the spacial grid with individual instance of spacial grid cells
         for row in range(self.spacialGrid.shape[0]):
